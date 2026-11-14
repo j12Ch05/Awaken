@@ -1,0 +1,66 @@
+
+======================================================================
+1. DATA.YAML
+======================================================================
+File: /content/Drowsiness-Detection-2/data.yaml
+Classes (2): {0: 'awake', 1: 'drowsy'}
+  nc: 2
+  train: ../train/images
+  val: ../valid/images
+  test: ../test/images
+  roboflow: {'workspace': 'yolov5-7gacb', 'project': 'drowsiness-detection-cntmz-izq7w', 'version': 2, 'license': 'CC BY 4.0', 'url': 'https://universe.roboflow.com/yolov5-7gacb/drowsiness-detection-cntmz-izq7w/dataset/2'}
+
+======================================================================
+2. SPLITS
+======================================================================
+
+[test] images: 71 | label files missing: 0 | empty labels (background): 0
+   class                       boxes   images  mean box w x h (normalised)
+   awake                          40       40  0.18 x 0.41
+   drowsy                         31       31  0.19 x 0.48
+
+[train] images: 352 | label files missing: 0 | empty labels (background): 0
+   class                       boxes   images  mean box w x h (normalised)
+   awake                         202      202  0.18 x 0.43
+   drowsy                        150      150  0.20 x 0.49
+
+[val] images: 103 | label files missing: 0 | empty labels (background): 0
+   class                       boxes   images  mean box w x h (normalised)
+   awake                          59       59  0.18 x 0.43
+   drowsy                         44       44  0.20 x 0.49
+
+Share of images: test=71 (13%), train=352 (67%), val=103 (20%)
+
+======================================================================
+3. IMAGES
+======================================================================
+Sizes (WxH): (1920, 1080)=300
+Modes: RGB=300
+Grayscale content in sample: 0/300  (0 = colour dataset -> do NOT convert webcam to gray)
+All images are 1920x1080. If this is square but your webcam is 4:3, Roboflow 'stretch' resize was applied: use the same preprocessing in the app (see plan).
+
+======================================================================
+4. ROBOFLOW NAMES AND AUGMENTATION COPIES
+======================================================================
+[test] images 71 from 71 distinct source names; sources with >1 copy (augmentation): 0
+[train] images 352 from 352 distinct source names; sources with >1 copy (augmentation): 0
+[val] images 103 from 103 distinct source names; sources with >1 copy (augmentation): 0
+Example file names: GOPR0492_MP4-100_jpg.rf.97311486af6320852e841a43f162c402.jpg; GOPR0492_MP4-109_jpg.rf.8d6ce41dc05aee4e2d332e8ef77185ed.jpg; GOPR0492_MP4-117_jpg.rf.b40467d43817a59e8ef1bb9e693952aa.jpg; GOPR0492_MP4-121_jpg.rf.adf5002b08b60de314c9df04deb2d72c.jpg; GOPR0492_MP4-126_jpg.rf.fd1b3692e60d4aeab0830766ccfcc368.jpg
+
+SOURCE-NAME OVERLAP BETWEEN SPLITS (should be 0):
+   test vs train: 0 shared source names
+   test vs val: 0 shared source names
+   train vs val: 0 shared source names
+
+======================================================================
+5. NEAR-DUPLICATE LEAKAGE (perceptual hash, sampled)
+======================================================================
+[val] images with a near-duplicate in train (Hamming <= 4 of 64): 98%   (<= 8: 99%)
+[test] images with a near-duplicate in train (Hamming <= 4 of 64): 96%   (<= 8: 100%)
+[test] near-duplicate in val (<= 4): 93%
+Reading guide: above ~30% means val/test numbers will look far better than real-world performance (same person / same video frames in several splits).
+
+======================================================================
+6. CONTACT SHEET WITH BOXES
+======================================================================
+Saved boxes_sheet.jpg: 24 random images with their boxes and class names. Please look at it.

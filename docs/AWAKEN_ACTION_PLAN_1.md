@@ -18,32 +18,32 @@ Written Sat 14 Nov 2026 (end of week 1). Deadline about 3 Jan 2027 (buffer 4–7
 
 ## 1. Where we are
 
-| Done | Unknown until the audit |
-|---|---|
-| Project plan, diagram, question templates | Classes of the Roboflow dataset (2 state classes, or eye/mouth classes?) |
-| P: `features.py` (EAR, MAR, pitch, boxes, CSV, YOLO-line helper) and `featuresLive.py` (webcam, smoothing, calibration, log) | Number of images, per-class counts, version number to download |
-| NTHU dataset audited (4 subjects, folder labels only) and split script written (Plan B) | How many different people appear; whether valid/test share images with train |
-| `audit_yolo_dataset.py` written for this dataset (tested on fake data) | Image size, colour vs gray, resize method, augmentation copies |
-| | Licence of the Roboflow dataset |
-| | Python 3.14.7 compatibility (Q-8) |
+| Done                                                                                                                             | Unknown until the audit                                                      |
+| -------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| Project plan, diagram, question templates                                                                                        | Classes of the Roboflow dataset (2 state classes, or eye/mouth classes?)     |
+| P: `features.py` (EAR, MAR, pitch, boxes, CSV, YOLO-line helper) and `featuresLive.py` (webcam, smoothing, calibration, log) | Number of images, per-class counts, version number to download               |
+| NTHU dataset audited (4 subjects, folder labels only) and split script written (Plan B)                                          | How many different people appear; whether valid/test share images with train |
+| `audit_yolo_dataset.py` written for this dataset (tested on fake data)                                                         | Image size, colour vs gray, resize method, augmentation copies               |
+|                                                                                                                                  | Licence of the Roboflow dataset                                              |
+|                                                                                                                                  | Python 3.14.7 compatibility (Q-8)                                            |
 
 ---
 
 ## 2. Decisions locked and decisions pending
 
-| Area | Decision |
-|---|---|
-| Model | YOLO11s (Ultralytics, AGPL-3.0 accepted, repo is open source) |
-| Design | Option C: YOLO detects states, MediaPipe gives EAR / MAR / pitch, threshold rules fuse both |
-| Out of scope | distraction, phone, seatbelt, night/IR |
-| Alerts | 2 levels (drowsy, asleep), beep, overlay on the camera feed |
-| Logging | trigger events and the values that crossed the threshold; **no video stored** |
-| Data | Roboflow `yolov5-7gacb/drowsiness-detection-cntmz-izq7w`, YOLO export, stored on Drive after download |
-| Training / demo | Google Colab / laptop webcam, offline |
+| Area                   | Decision                                                                                                                                                                                                |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Model                  | YOLO11s (Ultralytics, AGPL-3.0 accepted, repo is open source)                                                                                                                                           |
+| Design                 | Option C: YOLO detects states, MediaPipe gives EAR / MAR / pitch, threshold rules fuse both                                                                                                             |
+| Out of scope           | distraction, phone, seatbelt, night/IR                                                                                                                                                                  |
+| Alerts                 | 2 levels (drowsy, asleep), beep, overlay on the camera feed                                                                                                                                             |
+| Logging                | trigger events and the values that crossed the threshold; **no video stored**                                                                                                                     |
+| Data                   | Roboflow `yolov5-7gacb/drowsiness-detection-cntmz-izq7w`, YOLO export, stored on Drive after download                                                                                                 |
+| Training / demo        | Google Colab / laptop webcam, offline                                                                                                                                                                   |
 | **Pending (G1)** | **Class set.** The 7 planned classes only if the dataset has them. **[DEFAULT]** use the dataset's own classes (likely `awake`/`drowsy`) and let MediaPipe supply eye / yawn / nod cues |
-| **Pending (G2)** | **Split.** Use Roboflow's train/valid/test only if the leakage check passes. **[DEFAULT]** accept it for model selection, but report real performance on **your own clips** |
-| **Pending** | Input preprocessing = whatever the training images are (colour/gray, resize) |
-| Targets | recall of the drowsy state first, false alarms second; 30 FPS end to end (see `open_questions.md` Q3) |
+| **Pending (G2)** | **Split.** Use Roboflow's train/valid/test only if the leakage check passes. **[DEFAULT]** accept it for model selection, but report real performance on **your own clips**           |
+| **Pending**      | Input preprocessing = whatever the training images are (colour/gray, resize)                                                                                                                            |
+| Targets                | recall of the drowsy state first, false alarms second; 30 FPS end to end (see `open_questions.md` Q3)                                                                                                 |
 
 ---
 
@@ -51,16 +51,16 @@ Written Sat 14 Nov 2026 (end of week 1). Deadline about 3 Jan 2027 (buffer 4–7
 
 **Good base:** standard EAR/MAR landmark sets, per-eye and mouth boxes, a YOLO-line converter, a CSV export that keeps relative paths, EMA smoothing that resets on a lost face, median-based calibration, per-frame CSV log with timing.
 
-| ID | Finding | Action |
-|---|---|---|
-| F-1 | **Head-pose sign.** I tested the pose model on synthetic data: magnitudes are right, but P's 3D model (y down, negative z) is a mirror image, so pitch/yaw signs come out opposite to a right-handed convention. | Step 4: nod test on the webcam, write down whether pitch goes up or down when looking down. Define the nod rule by that sign |
-| F-2 | `RunningMode.IMAGE` runs full detection every frame. | Fine for offline checks. In the app (step 22) try `RunningMode.VIDEO` (tracking between frames); check the API for your installed MediaPipe version |
-| F-3 | `featuresLive.py` default is colour, `--gray` optional. | Step 4 measures both; after the audit, **match the dataset**. No grayscale unless the training images are gray |
-| F-4 | `from features import ...` works only when both files sit in one folder. | Keep them together in `src/features/`, or use a package import in the app |
-| F-5 | `face_landmarker.task` (3.6 MB) is a binary model file. | Decide: commit it, or git-ignore it and document the download (MediaPipe Face Landmarker model page) |
-| F-6 | One 15 % margin is used for all boxes. | Only matters for Plan C relabelling; check 50 overlays then |
-| F-7 | CSV has no class/split columns. | Join with the Roboflow file names (relative path is kept) |
-| F-8 | `--all` is single-threaded. | Time 200 images first (step 10) |
+| ID  | Finding                                                                                                                                                                                                                | Action                                                                                                                                                |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| F-1 | **Head-pose sign.** I tested the pose model on synthetic data: magnitudes are right, but P's 3D model (y down, negative z) is a mirror image, so pitch/yaw signs come out opposite to a right-handed convention. | Step 4: nod test on the webcam, write down whether pitch goes up or down when looking down. Define the nod rule by that sign                          |
+| F-2 | `RunningMode.IMAGE` runs full detection every frame.                                                                                                                                                                 | Fine for offline checks. In the app (step 22) try `RunningMode.VIDEO` (tracking between frames); check the API for your installed MediaPipe version |
+| F-3 | `featuresLive.py` default is colour, `--gray` optional.                                                                                                                                                            | Step 4 measures both; after the audit, **match the dataset**. No grayscale unless the training images are gray                                  |
+| F-4 | `from features import ...` works only when both files sit in one folder.                                                                                                                                             | Keep them together in `src/features/`, or use a package import in the app                                                                           |
+| F-5 | `face_landmarker.task` (3.6 MB) is a binary model file.                                                                                                                                                              | Decide: commit it, or git-ignore it and document the download (MediaPipe Face Landmarker model page)                                                  |
+| F-6 | One 15 % margin is used for all boxes.                                                                                                                                                                                 | Only matters for Plan C relabelling; check 50 overlays then                                                                                           |
+| F-7 | CSV has no class/split columns.                                                                                                                                                                                        | Join with the Roboflow file names (relative path is kept)                                                                                             |
+| F-8 | `--all` is single-threaded.                                                                                                                                                                                          | Time 200 images first (step 10)                                                                                                                       |
 
 ---
 
@@ -84,16 +84,16 @@ Written Sat 14 Nov 2026 (end of week 1). Deadline about 3 Jan 2027 (buffer 4–7
 
 Labelling work shrinks (data is already annotated), so **training can start in week 2–3**.
 
-| Week | Dates | Capacity | Focus |
-|---|---|---|---|
-| 1 | 9–15 Nov | Full | Setup, features scripts (done mostly) |
-| 2 | 16–22 Nov | Full | Download, audit, gates G1/G2, own clips, first training |
-| 3 | 23–29 Nov | Full | Freeze `dataset_v1`, baseline results, app skeleton |
-| 4 | 30 Nov–6 Dec | Full (last) | **M1 (6 Dec):** trained model running in the live loop (can come earlier) |
-| 5 | 7–13 Dec | Reduced | Training experiments (unattended), rules |
-| 6 | 14–20 Dec | Reduced | Rules done, **M2 (20 Dec):** thresholds calibrated |
-| 7 | 21–27 Dec | Full | Evaluation, full integration, live tests, **M3 (27 Dec):** feature freeze |
-| 8 | 28 Dec–3 Jan | Full | Final tests, report, slides, video, release (**M4, 3 Jan**) |
+| Week | Dates         | Capacity    | Focus                                                                           |
+| ---- | ------------- | ----------- | ------------------------------------------------------------------------------- |
+| 1    | 9–15 Nov     | Full        | Setup, features scripts (done mostly)                                           |
+| 2    | 16–22 Nov    | Full        | Download, audit, gates G1/G2, own clips, first training                         |
+| 3    | 23–29 Nov    | Full        | Freeze `dataset_v1`, baseline results, app skeleton                           |
+| 4    | 30 Nov–6 Dec | Full (last) | **M1 (6 Dec):** trained model running in the live loop (can come earlier) |
+| 5    | 7–13 Dec     | Reduced     | Training experiments (unattended), rules                                        |
+| 6    | 14–20 Dec    | Reduced     | Rules done, **M2 (20 Dec):** thresholds calibrated                        |
+| 7    | 21–27 Dec    | Full        | Evaluation, full integration, live tests, **M3 (27 Dec):** feature freeze |
+| 8    | 28 Dec–3 Jan | Full        | Final tests, report, slides, video, release (**M4, 3 Jan**)               |
 
 ---
 
@@ -103,7 +103,7 @@ Do the steps in order inside each phase. **Done when** = acceptance check.
 
 ### A. Repository and environment (week 1–2)
 
-1. **[J]** Create the repo `awaken` with `LICENSE` (AGPL-3.0), `README.md`, `NOTES.md`, `.gitignore` (data, weights, runs, `*.zip`, `.env`), folders:
+1. ~~**[J]** Create the repo `awaken` with `LICENSE` (AGPL-3.0), `README.md`, `NOTES.md`, `.gitignore` (data, weights, runs, `*.zip`, `.env`), folders:~~
    ```
    awaken/
    ├── data/            # not in git
@@ -114,19 +114,21 @@ Do the steps in order inside each phase. **Done when** = acceptance check.
    ├── notebooks/       # colab: download+audit, train, evaluate
    ├── tests/  docs/
    ```
+
    *Done when:* both can clone and push; plan files and scripts are committed.
-2. **[P]** Move `features.py` and `featuresLive.py` into `src/features/` with a short README and one fixed-image test (EAR/MAR within a range).
-   *Done when:* `python src/features/features.py --model ... --image ...` runs from the repo root.
-3. **[J]** `requirements.txt`; check that `torch`, `ultralytics`, `mediapipe`, `opencv-python`, `roboflow` install together on your Python (3.14.7 unverified) **and** in Colab. If anything fails use Python 3.11/3.12.
-   *Done when:* `python -c "import torch, ultralytics, mediapipe, cv2"` works locally and in Colab.
-4. **[P]** Webcam sanity (30 min): run `featuresLive.py` with and without `--gray`; note FPS and `infer_ms`; do the **nod test** (pitch direction); run a calibration (`c`) and look at the baseline; save one CSV.
-   *Done when:* `NOTES.md` has the colour vs gray result, FPS, the pitch sign, and your own baseline EAR/MAR/pitch.
-5. **[J]** `docs/contracts.md`: detector returns `{class, conf, box}`, features return `{ear, mar, pitch, boxes}`, rule engine consumes both per frame with a timestamp.
-   *Done when:* P agrees in writing.
+2. ~~**[P]** Move `features.py` and `featuresLive.py` into `src/features/` with a short README and one fixed-image test (EAR/MAR within a range).
+   *Done when:* `python src/features/features.py --model ... --image ...` runs from the repo root.~~
+3. ~~**[J]** `requirements.txt`; check that `torch`, `ultralytics`, `mediapipe`, `opencv-python`, `roboflow` install together on your Python (3.14.7 unverified) **and** in Colab. If anything fails use Python 3.11/3.12.clea
+   *Done when:* `python -c "import torch, ultralytics, mediapipe, cv2"` works locally and in Colab.~~
+4. ~~**[P]** Webcam sanity (30 min): run `featuresLive.py` with and without `--gray`; note FPS and `infer_ms`; do the **nod test** (pitch direction); run a calibration (`c`) and look at the baseline; save one CSV.
+   *Done when:* `NOTES.md` has the colour vs gray result, FPS, the pitch sign, and your own baseline EAR/MAR/pitch.~~
+5. ~~**[J]** `docs/contracts.md`: detector returns `{class, conf, box}`, features return `{ear, mar, pitch, boxes}`, rule engine consumes both per frame with a timestamp.
+   *Done when:* P agrees in writing~~.
 
 ### B. Dataset: download, audit, decide (week 2)
 
-6. **[J]** Get the download code from the dataset page (**Download Dataset**, format **YOLO11**; if the list only shows YOLOv8, take that, the text format is the same; **show download code**). Check the **version number** on the Versions tab. Put the API key in Colab Secrets. Then:
+6. ~~**[J]** Get the download code from the dataset page (**Download Dataset**, format **YOLO11**; if the list only shows YOLOv8, take that, the text format is the same; **show download code**). Check the **version number** on the Versions tab. Put the API key in Colab Secrets. Then:~~
+
    ```python
    !pip install -q roboflow
    from google.colab import userdata
@@ -135,32 +137,38 @@ Do the steps in order inside each phase. **Done when** = acceptance check.
    project = rf.workspace("yolov5-7gacb").project("drowsiness-detection-cntmz-izq7w")
    dataset = project.version(1).download("yolov11", location="/content/rf_data")  # 1 = replace with the real version
    ```
+
    (Workspace and project names come from your URL. I could not test this call, so prefer the exact snippet shown on the page.) Zip the result to Drive as `dataset_rf_raw_v<N>.zip`.
    *Done when:* `/content/rf_data` contains `data.yaml` and `train`, `valid`, `test` folders; the zip is on Drive.
 7. **[J]** Run the audit and send P the report and the picture:
+
    ```
    python scripts/audit_yolo_dataset.py /content/rf_data --out audit_yolo_report.txt --sheet boxes_sheet.jpg
    ```
+
    *Done when:* the report and `boxes_sheet.jpg` are shared. They show classes, boxes per class and split, image size, colour/gray, augmentation copies, **overlap and near-duplicates between splits**.
 8. **[P + J]** **Gate G1: class set.** Look at `boxes_sheet.jpg` and the class table:
 
-   | The dataset has | Decision |
-   |---|---|
-   | eye / mouth / head classes close to the plan | Map names to the project classes (step 12) and train on them |
+   | The dataset has                                                | Decision                                                                                                                                                       |
+   | -------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+   | eye / mouth / head classes close to the plan                   | Map names to the project classes (step 12) and train on them                                                                                                   |
    | only state classes (`awake` / `drowsy`) **[likely]** | Train YOLO on those; eye closure, yawn and nod come from **MediaPipe** (EAR / MAR / pitch) in the rule engine. Plan classes become `awake`, `drowsy` |
-   | only one class or boxes that don't match faces | Stop. Choose another dataset or use **Plan C** (relabel with MediaPipe) |
+   | only one class or boxes that don't match faces                 | Stop. Choose another dataset or use **Plan C** (relabel with MediaPipe)                                                                                  |
 
    Also check: are the boxes on the whole face, or on the eyes/mouth? How many different people are visible?
    *Done when:* the class set is written in `NOTES.md` and `configs/classes.yaml`.
 9. **[J]** **Gate G2: split quality.** Read sections 4 and 5 of the audit.
+
    - Shared source names between splits **> 0**, or near-duplicates of valid/test in train **> ~30 %**: the splits are leaking. Valid/test are only usable for rough monitoring; the **real test is your own clips** (step 11). Optionally re-split by source name (if frame sequences are visible in the names).
    - Otherwise accept Roboflow's split.
    - If the dataset shows **one person only**, write that as the first limitation in the report.
-   *Done when:* the decision and the numbers are in `NOTES.md`.
+     *Done when:* the decision and the numbers are in `NOTES.md`.
 10. **[P]** MediaPipe cross-check (also tests F-6/F-8): copy about 200 random images from train and 200 from valid into a folder and run
+
     ```
     python src/features/features.py --model src/features/face_landmarker.task --folder <folder> --all --csv features_check.csv
     ```
+
     Report: face-found rate per class, EAR / MAR / pitch distributions per class, and whether the dataset's "drowsy" really differs on those cues.
     *Done when:* a short table is in `docs/`; if the cues don't separate the classes, label noise is likely and G1 is revisited.
 11. **[P + J]** **Record your own clips** (the independent test set; start now, not in week 7). P and J, laptop webcam, same room as the demo, 3–5 min each: normal, eyes closed 3 s and 5 s, slow blinks, yawn, nod, talking, laughing, looking at the screen; later also with a second person and with/without glasses if possible. Read a **script with timestamps** aloud ("eyes closed now ... open") so you get event labels without drawing boxes: save a CSV `time_start, time_end, event`.
@@ -232,12 +240,12 @@ Do the steps in order inside each phase. **Done when** = acceptance check.
 
 Use P's `features.py` to make the finer classes yourself:
 
-| Class | Box from `features.csv` | Rule (tune on train/val only) |
-|---|---|---|
-| `face` | `face_x1..face_y2` | face found, head not down |
-| `eye_open` / `eye_closed` | `leye_*`, `reye_*` | EAR ratio vs per-person baseline (**[DEFAULT]** ≥ 0.85 open, < 0.75 closed) |
-| `yawn` / `mouth_closed` | `mouth_*` | MAR above/below threshold (**[DEFAULT]** about 0.5, tune from histograms) |
-| `head_down` | `face_*` | pitch delta beyond **[DEFAULT]** 15–20° in the direction found in step 4 |
+| Class                         | Box from `features.csv` | Rule (tune on train/val only)                                                      |
+| ----------------------------- | ------------------------- | ---------------------------------------------------------------------------------- |
+| `face`                      | `face_x1..face_y2`      | face found, head not down                                                          |
+| `eye_open` / `eye_closed` | `leye_*`, `reye_*`    | EAR ratio vs per-person baseline (**[DEFAULT]** ≥ 0.85 open, < 0.75 closed) |
+| `yawn` / `mouth_closed`   | `mouth_*`               | MAR above/below threshold (**[DEFAULT]** about 0.5, tune from histograms)    |
+| `head_down`                 | `face_*`                | pitch delta beyond **[DEFAULT]** 15–20° in the direction found in step 4   |
 
 Rules: per-person baselines; **exclude uncertain frames** (between thresholds) instead of guessing; skip images without a face and count them; write `labels_report.csv`; draw 50 label files back on the images before using them; review 300–500 images by hand. Do this only if needed: it costs about a week.
 
@@ -277,21 +285,21 @@ yolo detect train resume model=/content/drive/MyDrive/awaken/runs/v1/weights/las
 
 ## 10. Open questions
 
-| # | Question | Default used |
-|---|---|---|
-| Q-1 | **What is the exact version number, class list and licence of the Roboflow dataset?** (I could not read the page.) Open the page, look at **Versions**, **Classes** and **License**, and paste them to me. | Audit step 7 decides |
-| Q-2 | Is this project a fork of the "Drowsiness Detection" dataset by Augmented Startups (one person in a car)? If yes, are you comfortable that the model will have seen **one face** only? | Own clips + fine-tuning on P and J (steps 11, 20) |
-| Q-3 | **Capacity.** `PROJECT_PLAN.md` (Scribbl Week) lists the same two people and the same 2 months. Do both projects run in parallel? If yes, agree the weekly hours for Awaken. | Full capacity weeks 1–4 and 7–8 |
-| Q-4 | **Workload balance.** P owns features, QA, app, evaluation. I gave the class mapping, rules and thresholds to J. Agree? | As written |
-| Q-5 | Do you want a **different dataset or a larger mix** (e.g. add NTHU frames for more people) if the Roboflow data turns out to be one person? | Keep Roboflow + own clips; NTHU only as a stress test |
-| Q-6 | Exam dates (assumed weeks 5–6) and holidays between 21 Dec and 3 Jan. | Reduced capacity weeks 5–6 |
-| Q-7 | Python 3.14.7 package compatibility. | Test in step 3, fall back to 3.11/3.12 |
+| #   | Question                                                                                                                                                                                                                           | Default used                                          |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| Q-1 | **What is the exact version number, class list and licence of the Roboflow dataset?** (I could not read the page.) Open the page, look at **Versions**, **Classes** and **License**, and paste them to me. | Audit step 7 decides                                  |
+| Q-2 | Is this project a fork of the "Drowsiness Detection" dataset by Augmented Startups (one person in a car)? If yes, are you comfortable that the model will have seen **one face** only?                                       | Own clips + fine-tuning on P and J (steps 11, 20)     |
+| Q-3 | **Capacity.** `PROJECT_PLAN.md` (Scribbl Week) lists the same two people and the same 2 months. Do both projects run in parallel? If yes, agree the weekly hours for Awaken.                                               | Full capacity weeks 1–4 and 7–8                     |
+| Q-4 | **Workload balance.** P owns features, QA, app, evaluation. I gave the class mapping, rules and thresholds to J. Agree?                                                                                                      | As written                                            |
+| Q-5 | Do you want a **different dataset or a larger mix** (e.g. add NTHU frames for more people) if the Roboflow data turns out to be one person?                                                                                  | Keep Roboflow + own clips; NTHU only as a stress test |
+| Q-6 | Exam dates (assumed weeks 5–6) and holidays between 21 Dec and 3 Jan.                                                                                                                                                             | Reduced capacity weeks 5–6                           |
+| Q-7 | Python 3.14.7 package compatibility.                                                                                                                                                                                               | Test in step 3, fall back to 3.11/3.12                |
 
 ---
 
 ## 11. Decision log
 
-| Date | Decision | By | Reason |
-|---|---|---|---|
+| Date   | Decision                                                                        | By   | Reason                                    |
+| ------ | ------------------------------------------------------------------------------- | ---- | ----------------------------------------- |
 | 14 Nov | Dataset changed from Hugging Face NTHU to Roboflow (already split, YOLO format) | P, J | Saves labelling time; NTHU kept as Plan B |
-| | | | |
+|        |                                                                                 |      |                                           |
