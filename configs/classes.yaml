@@ -1,0 +1,52 @@
+# configs/classes.yaml  (Awaken!, gate G1)
+#
+# What this file is: the single place that says which classes the project uses and how the
+# Roboflow class names map to them. The app and the rule engine read it, so names are never
+# hard-coded in several places.
+#
+# Confirmed by the audit of 15 Nov: data.yaml has exactly two classes, 0 = awake, 1 = drowsy.
+# NTHU frames and your own clips are labelled with the same two classes
+# (NTHU: notdrowsy -> awake, drowsy -> drowsy).
+
+dataset:
+  source: roboflow
+  workspace: yolov5-7gacb
+  project: drowsiness-detection-cntmz-izq7w
+  version: 2                    # as shown on the Versions tab
+  licence: "CC BY 4.0 (credit the dataset in the README and the report)"
+  frozen_copy: dataset_v1.zip   # on Drive, after step 14
+
+# 1) Classes exactly as they appear in the downloaded data.yaml (id: name)
+source_classes:
+  0: awake                      # confirmed (data.yaml)
+  1: drowsy                     # confirmed (data.yaml)
+
+# 2) Classes the project trains and detects (id: name). Ids must be 0..N-1 without gaps.
+project_classes:
+  0: awake
+  1: drowsy
+
+# 3) Mapping source -> project. Use the project class name, or null to DROP a class.
+#    If every source class maps to itself with the same id (as here), you do NOT need
+#    scripts/02_remap_classes.py: train directly with the downloaded data.yaml.
+mapping:
+  awake: awake
+  drowsy: drowsy
+
+# 4) What the class means (used in the annotation note and the report)
+meaning:
+  awake: "face visible, driver alert (eyes open, mouth closed, head up)"
+  drowsy: "face visible with a drowsiness posture (eyes closing/closed, yawning or head drooping)"
+
+# 5) How the rule engine uses the classes (fusion, step 26)
+rules:
+  state_class_drowsy: drowsy    # YOLO says drowsy -> counts as one vote for "drowsy"
+  state_class_alert: awake
+  # eye closure, yawns and nods are NOT detected by YOLO with only these two classes:
+  # they come from MediaPipe (EAR, MAR, pitch) in src/features/.
+  min_confidence: 0.5           # starting value, tuned on the validation set in step 32
+
+# 6) Only if gate G1 found eye / mouth / head classes, extend like this (example, delete if unused):
+# source_classes:   {0: closed_eye, 1: open_eye, 2: yawn, 3: no_yawn}
+# project_classes:  {0: eye_closed, 1: eye_open, 2: yawn, 3: mouth_closed}
+# mapping:          {closed_eye: eye_closed, open_eye: eye_open, yawn: yawn, no_yawn: mouth_closed}

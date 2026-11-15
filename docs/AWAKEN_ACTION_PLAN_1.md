@@ -104,6 +104,7 @@ Do the steps in order inside each phase. **Done when** = acceptance check.
 ### A. Repository and environment (week 1–2)
 
 1. ~~**[J]** Create the repo `awaken` with `LICENSE` (AGPL-3.0), `README.md`, `NOTES.md`, `.gitignore` (data, weights, runs, `*.zip`, `.env`), folders:~~
+
    ```
    awaken/
    ├── data/            # not in git
@@ -140,29 +141,29 @@ Do the steps in order inside each phase. **Done when** = acceptance check.
 
    (Workspace and project names come from your URL. I could not test this call, so prefer the exact snippet shown on the page.) Zip the result to Drive as `dataset_rf_raw_v<N>.zip`.
    *Done when:* `/content/rf_data` contains `data.yaml` and `train`, `valid`, `test` folders; the zip is on Drive.
-7. **[J]** Run the audit and send P the report and the picture:
+7. ~~**[J]** Run the audit and send P the report and the picture:~~
 
    ```
    python scripts/audit_yolo_dataset.py /content/rf_data --out audit_yolo_report.txt --sheet boxes_sheet.jpg
    ```
 
-   *Done when:* the report and `boxes_sheet.jpg` are shared. They show classes, boxes per class and split, image size, colour/gray, augmentation copies, **overlap and near-duplicates between splits**.
-8. **[P + J]** **Gate G1: class set.** Look at `boxes_sheet.jpg` and the class table:
+   ~~*Done when:* the report and `boxes_sheet.jpg` are shared. They show classes, boxes per class and split, image size, colour/gray, augmentation copies, **overlap and near-duplicates between splits**.~~
+8. ~~**[P + J]** **Gate G1: class set.** Look at `boxes_sheet.jpg` and the class table:~~
 
-   | The dataset has                                                | Decision                                                                                                                                                       |
-   | -------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-   | eye / mouth / head classes close to the plan                   | Map names to the project classes (step 12) and train on them                                                                                                   |
-   | only state classes (`awake` / `drowsy`) **[likely]** | Train YOLO on those; eye closure, yawn and nod come from **MediaPipe** (EAR / MAR / pitch) in the rule engine. Plan classes become `awake`, `drowsy` |
-   | only one class or boxes that don't match faces                 | Stop. Choose another dataset or use **Plan C** (relabel with MediaPipe)                                                                                  |
+   | ~~The dataset has~~                                                | ~~Decision~~                                                                                                                                                       |
+   | -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+   | ~~eye / mouth / head classes close to the plan~~                   | ~~Map names to the project classes (step 12) and train on them~~                                                                                                   |
+   | ~~only state classes (`awake` / `drowsy`) **[likely]**~~ | ~~Train YOLO on those; eye closure, yawn and nod come from **MediaPipe** (EAR / MAR / pitch) in the rule engine. Plan classes become `awake`, `drowsy`~~ |
+   | ~~only one class or boxes that don't match faces~~                 | ~~Stop. Choose another dataset or use **Plan C** (relabel with MediaPipe)~~                                                                                  |
 
-   Also check: are the boxes on the whole face, or on the eyes/mouth? How many different people are visible?
-   *Done when:* the class set is written in `NOTES.md` and `configs/classes.yaml`.
-9. **[J]** **Gate G2: split quality.** Read sections 4 and 5 of the audit.
+   ~~Also check: are the boxes on the whole face, or on the eyes/mouth? How many different people are visible?
+   *Done when:* the class set is written in `NOTES.md` and `configs/classes.yaml`.~~
+9. ~~**[J]** **Gate G2: split quality.** Read sections 4 and 5 of the audit.~~
 
-   - Shared source names between splits **> 0**, or near-duplicates of valid/test in train **> ~30 %**: the splits are leaking. Valid/test are only usable for rough monitoring; the **real test is your own clips** (step 11). Optionally re-split by source name (if frame sequences are visible in the names).
-   - Otherwise accept Roboflow's split.
-   - If the dataset shows **one person only**, write that as the first limitation in the report.
-     *Done when:* the decision and the numbers are in `NOTES.md`.
+   - ~~Shared source names between splits **> 0**, or near-duplicates of valid/test in train **> ~30 %**: the splits are leaking. Valid/test are only usable for rough monitoring; the **real test is your own clips** (step 11). Optionally re-split by source name (if frame sequences are visible in the names).~~
+   - ~~Otherwise accept Roboflow's split.~~
+   - ~~If the dataset shows **one person only**, write that as the first limitation in the report.
+     *Done when:* the decision and the numbers are in `NOTES.md`.~~
 10. **[P]** MediaPipe cross-check (also tests F-6/F-8): copy about 200 random images from train and 200 from valid into a folder and run
 
     ```
