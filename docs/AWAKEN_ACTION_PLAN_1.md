@@ -150,11 +150,11 @@ Do the steps in order inside each phase. **Done when** = acceptance check.
    ~~*Done when:* the report and `boxes_sheet.jpg` are shared. They show classes, boxes per class and split, image size, colour/gray, augmentation copies, **overlap and near-duplicates between splits**.~~
 8. ~~**[P + J]** **Gate G1: class set.** Look at `boxes_sheet.jpg` and the class table:~~
 
-   | ~~The dataset has~~                                                | ~~Decision~~                                                                                                                                                       |
-   | -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-   | ~~eye / mouth / head classes close to the plan~~                   | ~~Map names to the project classes (step 12) and train on them~~                                                                                                   |
+   | ~~The dataset has~~                                          | ~~Decision~~                                                                                                                                                       |
+   | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+   | ~~eye / mouth / head classes close to the plan~~             | ~~Map names to the project classes (step 12) and train on them~~                                                                                                   |
    | ~~only state classes (`awake` / `drowsy`) **[likely]**~~ | ~~Train YOLO on those; eye closure, yawn and nod come from **MediaPipe** (EAR / MAR / pitch) in the rule engine. Plan classes become `awake`, `drowsy`~~ |
-   | ~~only one class or boxes that don't match faces~~                 | ~~Stop. Choose another dataset or use **Plan C** (relabel with MediaPipe)~~                                                                                  |
+   | ~~only one class or boxes that don't match faces~~           | ~~Stop. Choose another dataset or use **Plan C** (relabel with MediaPipe)~~                                                                                  |
 
    ~~Also check: are the boxes on the whole face, or on the eyes/mouth? How many different people are visible?
    *Done when:* the class set is written in `NOTES.md` and `configs/classes.yaml`.~~
@@ -172,8 +172,8 @@ Do the steps in order inside each phase. **Done when** = acceptance check.
 
     Report: face-found rate per class, EAR / MAR / pitch distributions per class, and whether the dataset's "drowsy" really differs on those cues.
     *Done when:* a short table is in `docs/`; if the cues don't separate the classes, label noise is likely and G1 is revisited.
-11. **[P + J]** **Record your own clips** (the independent test set; start now, not in week 7). P and J, laptop webcam, same room as the demo, 3–5 min each: normal, eyes closed 3 s and 5 s, slow blinks, yawn, nod, talking, laughing, looking at the screen; later also with a second person and with/without glasses if possible. Read a **script with timestamps** aloud ("eyes closed now ... open") so you get event labels without drawing boxes: save a CSV `time_start, time_end, event`.
-    *Done when:* clips (kept on Drive, not in git) and their event CSVs exist.
+11. ~~**[P + J]** **Record your own clips** (the independent test set; start now, not in week 7). P and J, laptop webcam, same room as the demo, 3–5 min each: normal, eyes closed 3 s and 5 s, slow blinks, yawn, nod, talking, laughing, looking at the screen; later also with a second person and with/without glasses if possible. Read a **script with timestamps** aloud ("eyes closed now ... open") so you get event labels without drawing boxes: save a CSV `time_start, time_end, event`.
+    *Done when:* clips (kept on Drive, not in git) and their event CSVs exist.~~
 12. **[J]** Class mapping `configs/classes.yaml` (dataset name to project class, or merged/dropped classes). If any label must change, write `scripts/02_remap_classes.py` (reads the YOLO txt files, rewrites class ids, writes a new folder; never edits the raw copy).
     *Done when:* new `data.yaml` loads in Ultralytics; counts per class printed.
 13. **[J]** *(Optional, if time)* **Plan B cross-dataset test:** run the trained model on NTHU frames of the held-out subject and read "drowsy detected" against its drowsy/notdrowsy folder label. Domain gap is large (gray/IR vs colour), so treat it as a stress test only.
@@ -230,8 +230,8 @@ Do the steps in order inside each phase. **Done when** = acceptance check.
 35. **[P + J]** Live tests seated in front of the laptop (never while driving): long closure, microsleep, yawns, nods, talking, lighting changes, 3–4 people; 30 minutes of normal use for false alarms/hour.
     *Done when:* a test log with pass/fail per case exists.
 36. **[J]** Fix bugs; freeze thresholds at M3 (27 Dec).
-37. **[J]** Report (method, data and its limits, results, limitations, ethics/privacy) and slides.
-38. **[P]** Demo video plus a backup recording; run the demo once offline (Wi-Fi off) on the exact laptop.
+37. **[J]** Report (method, data and its limits, results, limitations, ethics/privacy) .
+38. **[P]** Demo video plus a backup recording; run the demo once offline (Wi-Fi off) on the exact laptop.(powerpoint too)
 39. **[J]** README, model card (dataset source and licence, number of people, no night, not a safety product), tag `v1.0`.
     *Done when:* a fresh clone follows the README and starts the app.
 
