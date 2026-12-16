@@ -206,7 +206,7 @@ def finished_tape(final, live_segs, t_now):
 
 def main():
     ap = argparse.ArgumentParser(description="Live event detection with a scrolling dashboard")
-    ap.add_argument("--model", required=True, help="face_landmarker.task")
+    ap.add_argument("--model",default="src/features/face_landmarker.task")
     ap.add_argument("--features-dir", default="src/features", help="folder with P's features.py")
     ap.add_argument("--person", default="live")
     ap.add_argument("--out-dir", default="live_events")
