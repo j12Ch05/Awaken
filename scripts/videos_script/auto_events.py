@@ -141,7 +141,7 @@ def runs(mask, t, dt, min_dur, merge_gap):
 
 
 # ----------------------------------------------------------------------------- detection
-def detect(sig, P):
+def detect(sig, P, base_override=None):
     t = sig["t"]
     n = len(t)
     dt = float(np.median(np.diff(t))) if n > 1 else 0.1
@@ -163,6 +163,8 @@ def detect(sig, P):
         yaw=float(np.nanmedian(yaw[valid])),
         pitch=float(np.nanmedian(pitch[valid])),
     )
+    if base_override:  # live mode: baselines come from the calibration seconds, not from the window
+        base.update(base_override)
     dyaw, dpitch = yaw - base["yaw"], pitch - base["pitch"]
     sgn_r = 1.0 if P.right_is == "positive" else -1.0
     sgn_d = 1.0 if P.down_is == "positive" else -1.0
@@ -346,14 +348,7 @@ def event_sheet(path, video, segs, max_n=30):
     cv2.imwrite(path, sheet)
 
 
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--video")
-    ap.add_argument("--model", help="face_landmarker.task")
-    ap.add_argument("--features-dir", default="src/features")
-    ap.add_argument("--signals-csv", help="reuse signals from an earlier run (skips the slow video pass)")
-    ap.add_argument("--out-dir", default="auto_events")
-    ap.add_argument("--step", type=int, default=2, help="analyse every Nth frame (2 = 15 Hz for 30 fps video)")
+def add_threshold_args(ap):
     ap.add_argument("--sunglasses", action="store_true", help="eyes hidden: no eye events, no automatic 'normal'")
     ap.add_argument("--awake-normal", action="store_true", help="with --sunglasses: still emit 'normal' stretches")
     # thresholds (starting values, not tuned on real faces)
@@ -369,6 +364,17 @@ def main():
     ap.add_argument("--down-is", choices=["positive", "negative"], default="positive")
     ap.add_argument("--turn-class", choices=["ignore", "awake"], default="ignore")
     ap.add_argument("--head-down-class", choices=["auto", "ignore", "drowsy"], default="auto")
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--video")
+    ap.add_argument("--model", help="face_landmarker.task")
+    ap.add_argument("--features-dir", default="src/features")
+    ap.add_argument("--signals-csv", help="reuse signals from an earlier run (skips the slow video pass)")
+    ap.add_argument("--out-dir", default="auto_events")
+    ap.add_argument("--step", type=int, default=2, help="analyse every Nth frame (2 = 15 Hz for 30 fps video)")
+    add_threshold_args(ap)
     P = ap.parse_args()
 
     if not P.video and not P.signals_csv:
