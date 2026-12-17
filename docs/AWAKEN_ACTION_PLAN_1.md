@@ -174,8 +174,8 @@ Do the steps in order inside each phase. **Done when** = acceptance check.
     *Done when:* a short table is in `docs/`; if the cues don't separate the classes, label noise is likely and G1 is revisited.
 11. ~~**[P + J]** **Record your own clips** (the independent test set; start now, not in week 7). P and J, laptop webcam, same room as the demo, 3–5 min each: normal, eyes closed 3 s and 5 s, slow blinks, yawn, nod, talking, laughing, looking at the screen; later also with a second person and with/without glasses if possible. Read a **script with timestamps** aloud ("eyes closed now ... open") so you get event labels without drawing boxes: save a CSV `time_start, time_end, event`.
     *Done when:* clips (kept on Drive, not in git) and their event CSVs exist.~~
-12. **[J]** Class mapping `configs/classes.yaml` (dataset name to project class, or merged/dropped classes). If any label must change, write `scripts/02_remap_classes.py` (reads the YOLO txt files, rewrites class ids, writes a new folder; never edits the raw copy).
-    *Done when:* new `data.yaml` loads in Ultralytics; counts per class printed.
+12. **[J]** ~~Class mapping `configs/classes.yaml` (dataset name to project class, or merged/dropped classes). If any label must change, write `scripts/02_remap_classes.py` (reads the YOLO txt files, rewrites class ids, writes a new folder; never edits the raw copy).
+    *Done when:* new `data.yaml` loads in Ultralytics; counts per class printed.~~
 13. **[J]** *(Optional, if time)* **Plan B cross-dataset test:** run the trained model on NTHU frames of the held-out subject and read "drowsy detected" against its drowsy/notdrowsy folder label. Domain gap is large (gray/IR vs colour), so treat it as a stress test only.
 14. **[J]** **Freeze:** copy `data.yaml`, `classes.yaml`, the audit report and the commands to `docs/dataset_v1/`; zip the final folder to Drive as `dataset_v1.zip`; tag the repo `dataset_v1`.
     *Done when:* both can unzip `dataset_v1.zip` in a fresh Colab and see the same counts.
