@@ -1,4 +1,4 @@
-path: /content/drive/MyDrive/awaken_dataset
+path: /content/drive/MyDrive/awaken_project/awaken_dataset
 train: train/images
 val: valid/images
 test: test/images
