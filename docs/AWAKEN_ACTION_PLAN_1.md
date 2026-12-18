@@ -184,7 +184,7 @@ Do the steps in order inside each phase. **Done when** = acceptance check.
 
 15. ~~**[J]** Colab `train.ipynb`: copy and unzip `dataset_v1.zip` to `/content`; baseline `yolo11s.pt`, `imgsz` equal to the dataset's resize (audit section 3), 100 epochs, `patience=20`, project folder on Drive, resume instructions.
     *Done when:* training finishes on a fresh runtime; `best.pt` on Drive.~~
-16. **[J]** Read validation results per class (precision, recall, confusion matrix, PR curve) into `docs/results.md`; look at the confusion matrix for `awake` vs `drowsy` mix-ups.
+16. ~~**[J]** Read validation results per class (precision, recall, confusion matrix, PR curve) into `docs/results.md`; look at the confusion matrix for `awake` vs `drowsy` mix-ups.~~
 17. **[P]** Error analysis: 30 wrong predictions per class; decide whether the cause is labels, data (one person!) or model.
     *Done when:* three bullets with actions.
 18. **[J]** Experiments, unattended in weeks 5–6, only as time allows: `imgsz`, augmentation strength (watch baked-in augmentation, guideline 5), class balance, freezing layers; pick the checkpoint **on valid**.
