@@ -164,14 +164,14 @@ Do the steps in order inside each phase. **Done when** = acceptance check.
    - ~~Otherwise accept Roboflow's split.~~
    - ~~If the dataset shows **one person only**, write that as the first limitation in the report.
      *Done when:* the decision and the numbers are in `NOTES.md`.~~
-10. **[P]** MediaPipe cross-check (also tests F-6/F-8): copy about 200 random images from train and 200 from valid into a folder and run
+10. ~~**[P]** MediaPipe cross-check (also tests F-6/F-8): copy about 200 random images from train and 200 from valid into a folder and run~~
 
     ```
     python src/features/features.py --model src/features/face_landmarker.task --folder <folder> --all --csv features_check.csv
     ```
 
-    Report: face-found rate per class, EAR / MAR / pitch distributions per class, and whether the dataset's "drowsy" really differs on those cues.
-    *Done when:* a short table is in `docs/`; if the cues don't separate the classes, label noise is likely and G1 is revisited.
+    ~~Report: face-found rate per class, EAR / MAR / pitch distributions per class, and whether the dataset's "drowsy" really differs on those cues.
+    *Done when:* a short table is in `docs/`; if the cues don't separate the classes, label noise is likely and G1 is revisited.~~
 11. ~~**[P + J]** **Record your own clips** (the independent test set; start now, not in week 7). P and J, laptop webcam, same room as the demo, 3–5 min each: normal, eyes closed 3 s and 5 s, slow blinks, yawn, nod, talking, laughing, looking at the screen; later also with a second person and with/without glasses if possible. Read a **script with timestamps** aloud ("eyes closed now ... open") so you get event labels without drawing boxes: save a CSV `time_start, time_end, event`.
     *Done when:* clips (kept on Drive, not in git) and their event CSVs exist.~~
 12. **[J]** ~~Class mapping `configs/classes.yaml` (dataset name to project class, or merged/dropped classes). If any label must change, write `scripts/02_remap_classes.py` (reads the YOLO txt files, rewrites class ids, writes a new folder; never edits the raw copy).
@@ -185,8 +185,8 @@ Do the steps in order inside each phase. **Done when** = acceptance check.
 15. ~~**[J]** Colab `train.ipynb`: copy and unzip `dataset_v1.zip` to `/content`; baseline `yolo11s.pt`, `imgsz` equal to the dataset's resize (audit section 3), 100 epochs, `patience=20`, project folder on Drive, resume instructions.
     *Done when:* training finishes on a fresh runtime; `best.pt` on Drive.~~
 16. ~~**[J]** Read validation results per class (precision, recall, confusion matrix, PR curve) into `docs/results.md`; look at the confusion matrix for `awake` vs `drowsy` mix-ups.~~
-17. **[P]** Error analysis: 30 wrong predictions per class; decide whether the cause is labels, data (one person!) or model.
-    *Done when:* three bullets with actions.
+17. ~~**[P]** Error analysis: 30 wrong predictions per class; decide whether the cause is labels, data (one person!) or model.
+    *Done when:* three bullets with actions. Added to NOTES.md~~
 18. **[J]** Experiments, unattended in weeks 5–6, only as time allows: `imgsz`, augmentation strength (watch baked-in augmentation, guideline 5), class balance, freezing layers; pick the checkpoint **on valid**.
 19. **[J]** Export `best.pt` to ONNX; **[P]** time it on the demo laptop.
     *Done when:* `best.onnx` and a timing table exist.
