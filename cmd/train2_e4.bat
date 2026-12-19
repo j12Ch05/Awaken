@@ -1,0 +1,1 @@
+python src/detect/test_model.py --weights models/training_2/e4/best.pt
