@@ -1,3 +1,6 @@
+# N.B
+pip install onnx onnxruntime
+
 - EAR= Ear Aspect Ratio | MAR= Mouth Aspect Ratio
 - pitch negative= head is down
 
