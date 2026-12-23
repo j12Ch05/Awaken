@@ -1,0 +1,10 @@
+Frames: 671   predicted awake 209, drowsy 458, no face/box 4
+
+Frame-level score vs events CSV (rows = truth, columns = model):
+truth     pred awake  pred drowsy  no box  correct %
+awake              0            0       0        nan
+drowsy             0            0       0        nan
+
+Per event (share of frames the model got right):
+
+Read it as: drowsy-row 'correct %' = recall of drowsy (most important); awake-row 'pred drowsy' = false alarms.

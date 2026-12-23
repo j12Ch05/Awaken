@@ -188,10 +188,10 @@ Do the steps in order inside each phase. **Done when** = acceptance check.
 17. ~~**[P]** Error analysis: 30 wrong predictions per class; decide whether the cause is labels, data (one person!) or model.
     *Done when:* three bullets with actions. Added to NOTES.md~~
 18. ~~**[J]** Experiments, unattended in weeks 5–6, only as time allows: `imgsz`, augmentation strength (watch baked-in augmentation, guideline 5), class balance, freezing layers; pick the checkpoint **on valid**.~~
-19. **[J]** Export `best.pt` to ONNX; **[P]** time it on the demo laptop.
-    *Done when:* `best.onnx` and a timing table exist.
-20. **[P + J] First reality check on own clips** (informal, not the final test): run the model on the clips from step 11 and look at mistakes. If it fails on your faces, the plan is: **fine-tune on your own frames** (needs a few hundred labelled images of P and J: use Roboflow's labelling tool or Label Studio) and keep a separate untouched test clip.
-    *Done when:* a one-page note on how well it works on P and J.
+19. ~~**[J]** Export `best.pt` to ONNX; **[P]** time it on the demo laptop.
+    *Done when:* `best.onnx` and a timing table exist.~~
+20. ~~**[P + J] First reality check on own clips** (informal, not the final test): run the model on the clips from step 11 and look at mistakes. If it fails on your faces, the plan is: **fine-tune on your own frames** (needs a few hundred labelled images of P and J: use Roboflow's labelling tool or Label Studio) and keep a separate untouched test clip.
+    *Done when:* a one-page note on how well it works on P and J.~~
 
 ### D. Real-time app (skeleton week 3–4, full week 6–7)
 

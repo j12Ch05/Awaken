@@ -63,9 +63,12 @@ def main():
     cap = cv2.VideoCapture(int(P.source) if is_cam else P.source)
     if not cap.isOpened():
         sys.exit("Cannot open the source (webcam: Colab has none, use a video file there)")
-    fps = cap.get(cv2.CAP_PROP_FPS) or 30.0
-    if fps < 1 or fps > 120:
-        fps = 30.0
+    if is_cam:
+        fps = 10.0  # Lower this if still too fast, or raise it if too slow
+    else:
+        fps = cap.get(cv2.CAP_PROP_FPS) or 30.0
+        if fps < 1 or fps > 120:
+            fps = 30.0
     os.makedirs(P.out_dir, exist_ok=True)
     stem = "webcam" if is_cam else os.path.splitext(os.path.basename(P.source))[0]
     base = os.path.join(P.out_dir, stem)
