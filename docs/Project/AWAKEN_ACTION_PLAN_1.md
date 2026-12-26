@@ -206,14 +206,14 @@ Do the steps in order inside each phase. **Done when** = acceptance check.
 
 ### E. Fusion and rules (week 4–6)
 
-25. **[J]** `src/rules/`: per-frame inputs (YOLO state + EAR ratio + MAR + pitch delta) become time series; compute continuous eye-closure time, PERCLOS (60 s), yawn count (5 min), nod count; start from the Phase 5 thresholds in `yolo_drowsiness_project_plan.md`.
-    *Done when:* unit tests pass on synthetic series (2 s closure triggers level 2; a 0.3 s blink does not).
-26. **[J]** Fusion: **drowsy** if YOLO says `drowsy` OR the MediaPipe cues cross their thresholds (OR for level 1; level 2 additionally needs the duration). With only state classes, **MediaPipe provides the eye/yawn/nod evidence and YOLO is the second opinion**.
-    *Done when:* unit tests cover the OR and duration logic.
-27. **[J]** Hysteresis (raise fast, drop after about 3 s normal), beep cooldown (10 s at level 1; level 2 repeats until eyes open), "Face not found" after 5 s without alarm.
-    *Done when:* tests cover flicker and no-face cases.
-28. **[J]** Event log (CSV): timestamp, level, triggering cue, measured values, thresholds. No frames saved. Thresholds in `configs/thresholds.yaml`.
-    *Done when:* a live run produces a log with no image data.
+25. ~~**[J]** `src/rules/`: per-frame inputs (YOLO state + EAR ratio + MAR + pitch delta) become time series; compute continuous eye-closure time, PERCLOS (60 s), yawn count (5 min), nod count; start from the Phase 5 thresholds in `yolo_drowsiness_project_plan.md`.
+    *Done when:* unit tests pass on synthetic series (2 s closure triggers level 2; a 0.3 s blink does not).~~
+26. ~~**[J]** Fusion: **drowsy** if YOLO says `drowsy` OR the MediaPipe cues cross their thresholds (OR for level 1; level 2 additionally needs the duration). With only state classes, **MediaPipe provides the eye/yawn/nod evidence and YOLO is the second opinion**.
+    *Done when:* unit tests cover the OR and duration logic.~~
+27. ~~**[J]** Hysteresis (raise fast, drop after about 3 s normal), beep cooldown (10 s at level 1; level 2 repeats until eyes open), "Face not found" after 5 s without alarm.
+    *Done when:* tests cover flicker and no-face cases.~~
+28. ~~**[J]** Event log (CSV): timestamp, level, triggering cue, measured values, thresholds. No frames saved. Thresholds in `configs/thresholds.yaml`.
+    *Done when:* a live run produces a log with no image data.~~
 29. **[P]** Wire the rule engine into the app. **M2 (20 Dec):** thresholds calibrated (step 32).
 
 ### F. Evaluation (week 6–7)

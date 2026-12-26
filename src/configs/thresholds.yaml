@@ -1,0 +1,59 @@
+# configs/thresholds.yaml - thresholds of the rule engine (rules/engine.py, plan steps 25-28)
+#
+# These are the STARTING values of Phase 5 in yolo_drowsiness_project_plan.md ([DEFAULT] there).
+# They are tuned in plan step 32 (threshold sweep) and frozen at M3. Change values here, not in code.
+# Every key is optional: a missing key uses the same default as written below (rules/thresholds.py).
+# Unknown keys or impossible values stop the app at start-up with a clear message.
+#
+# Where the numbers come from:
+#   * eye / PERCLOS / yawn / head: Phase 5 table of the project plan (Level 1 = drowsy, Level 2 = asleep)
+#   * timing: step 27 (hysteresis 3 s, Level-1 cooldown 10 s, "Face not found" after 5 s)
+#   * yolo: label and minimum confidence come from configs/classes.yaml (rules section); only the
+#     persistence below is set here
+#   * values marked [ASSUMED] are not in the plan; they are J's choices and need a quick check by P
+
+eye:
+  closed_ratio: 0.6          # eyes count as closed when EAR / calibrated open-eye EAR is below this
+                             #   (same value as mediapipe_state.eye_closed_ratio in app.yaml, kept separate
+                             #   on purpose: that one only drives the display in MediaPipe-only mode)
+  level1_closure_s: 1.0      # continuous closure that raises Level 1 (a normal blink is 0.1-0.4 s)
+  level2_closure_s: 2.0      # continuous closure that raises Level 2
+
+perclos:
+  window_s: 60               # sliding window
+  closed_ratio: 0.6          # [ASSUMED] same closed test as above (the textbook "80 % closed" is stricter
+                             #   than a webcam EAR can measure); change if PERCLOS looks too high or low
+  min_valid_s: 30            # [ASSUMED] no PERCLOS verdict before this much face time is in the window,
+                             #   otherwise one early closure would read as PERCLOS 1.0
+  level1: 0.20
+  level2: 0.40
+
+yawn:
+  window_s: 300              # 5 minutes
+  min_duration_s: 1.5        # mouth open at least this long to count as a yawn
+  level1_count: 3            # yawns inside the window that raise Level 1
+  mar_open_delta: 0.25       # yawning when MAR > calibrated closed-mouth MAR + this (same as app.yaml)
+  mar_open_abs: 0.45         # [ASSUMED] used only when the sample carries no calibrated MAR
+                             #   (value of --yawn-mar in tools/auto_events.py)
+
+head:
+  down_deg: 20               # head counts as down at this many degrees below the calibrated pose (app.yaml)
+  window_s: 60
+  nod_min_s: 0.2             # [ASSUMED] shorter than this is noise, not a nod
+  level1_nods: 3             # nods inside the window that raise Level 1
+  hold_level1_s: 2.0         # head held down this long raises Level 1 (also the longest a nod can last)
+  hold_level2_s: 3.0         # head held down this long WITH eyes closed raises Level 2
+
+yolo:
+  hold_s: 1.0                # [ASSUMED] a YOLO "drowsy" vote must last this long to count (avoids 1-frame flicker)
+  # drowsy_label and min_conf are read from configs/classes.yaml (rules: state_class_drowsy, min_confidence).
+  # Put them here only to override that file.
+
+timing:
+  hysteresis_drop_s: 3.0     # a level drops only after the raw level stayed lower this long (rises are immediate)
+  level1_cooldown_s: 10.0    # at most one Level-1 beep per this many seconds
+  level2_repeat_s: 4.0       # [ASSUMED] Level 2 repeats its beep this often while the cue is still true
+                             #   ("until eyes open"); 4 s because level2.wav is about 3 s long
+  no_face_s: 5.0             # after this long without a face: "Face not found", level forced to 0, no alarm
+  gap_reset_s: 1.0           # [ASSUMED] a hole between two samples longer than this (dropped frames) restarts
+                             #   the running timers and is not counted in PERCLOS
