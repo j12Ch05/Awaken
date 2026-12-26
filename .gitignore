@@ -223,3 +223,18 @@ runs/
 .env
 live_events/
 model_test/
+
+# Run outputs (CSV logs, snapshots, timing) - never committed
+logs/
+# Data and weights are kept on Drive / locally, not in git (plan guideline 8)
+data/
+models/**/*.pt
+models/**/*.onnx
+runs/
+# Sounds: commit only the ones you have the licence for
+sounds/*.wav
+!sounds/README.md
+# Python
+__pycache__/
+.pytest_cache/
+*.pyc

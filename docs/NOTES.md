@@ -1,7 +1,4 @@
 # N.B
-
-pip install onnx onnxruntime
-
 - EAR= Ear Aspect Ratio | MAR= Mouth Aspect Ratio
 - pitch negative= head is down
 
@@ -48,31 +45,31 @@ pip install onnx onnxruntime
 #### j_vid_day_light_predictions
 
 irst 20:
-  key ('545',)                 conf           A='0.579'  B='0.601'
-  key ('560',)                 conf           A='0.578'  B='0.554'
-  key ('1409',)                conf           A='0.683'  B='0.655'
-  key ('1410',)                conf           A='0.757'  B='0.735'
-  key ('1411',)                conf           A='0.589'  B='0.564'
-  key ('1550',)                conf           A='0.744'  B='0.708'
-  key ('1624',)                conf           A='0.5'  B='0.533'
-  key ('1627',)                conf           A='0.653'  B='0.633'
-  key ('1629',)                conf           A='0.691'  B='0.726'
-  key ('1635',)                conf           A='0.699'  B='0.73'
-  key ('1636',)                conf           A='0.679'  B='0.711'
-  key ('1655',)                conf           A='0.533'  B='0.567'
-  key ('1656',)                conf           A='0.484'  B='0.505'
-  key ('1657',)                conf           A='0.507'  B='0.572'
-  key ('1660',)                conf           A='0.313'  B='0.36'
-  key ('1664',)                conf           A='0.402'  B='0.477'
-  key ('1665',)                conf           A='0.49'  B='0.539'
-  key ('1667',)                conf           A='0.655'  B='0.703'
-  key ('1668',)                conf           A='0.387'  B='0.418'
-  key ('1670',)                conf           A='0.454'  B='0.478'
-
+|KEY|Confidence||
+|-|-|-  
+|key ('545',)            |     conf    |       A='0.579'  B='0.601'|
+  |key ('560',)            |     conf       |    A='0.578'  B='0.554'|
+  |key ('1409',)          |      conf    |       A='0.683'  B='0.655'|
+  |key ('1410',)          |      conf     |      A='0.757'  B='0.735'|
+  |key ('1411',)          |      conf    |       A='0.589'  B='0.564'|
+  |key ('1550',)          |      conf      |     A='0.744'  B='0.708'|
+  |key ('1624',)          |      conf    |       A='0.5'  B='0.533'|
+  |key ('1627',)          |      conf      |     A='0.653'  B='0.633'|
+  |key ('1629',)          |      conf         |  A='0.691'  B='0.726'|
+  |key ('1635',)          |      conf     |      A='0.699'  B='0.73'|
+  |key ('1636',)          |      conf     |      A='0.679'  B='0.711'|
+  |key ('1655',)          |      conf     |      A='0.533'  B='0.567'|
+  |key ('1656',)          |      conf     |      A='0.484'  B='0.505'|
+  |key ('1657',)          |      conf     |      A='0.507'  B='0.572'|
+  |key ('1660',)          |      conf     |      A='0.313'  B='0.36'|
+  |key ('1664',)          |      conf     |      A='0.402'  B='0.477'|
+  |key ('1665',)          |      conf     |      A='0.49'  B='0.539'|
+  |key ('1667',)          |      conf     |      A='0.655'  B='0.703'|
+  |key ('1668',)          |      conf     |      A='0.387'  B='0.418'|
+  |key ('1670',)          |      conf     |      A='0.454'  B='0.478' |
 
 #### p_vid_predictions 
 IDENTICAL
-
 
 #### j_vid_in_the_dark_predictions
 IDENTICAL

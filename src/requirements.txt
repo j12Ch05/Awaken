@@ -1,0 +1,13 @@
+# Runtime (Python 3.11-3.13 tested here: sandbox has 3.13; Python 3.14 still unverified, plan Q-7)
+numpy>=1.26
+opencv-python>=4.9
+mediapipe>=0.10.14
+pyyaml>=6.0
+# YOLO weights (.pt and .onnx). Needed only when detector.weights is set.
+ultralytics>=8.3
+# ONNX Runtime: needed for the .onnx default (step 24)
+onnxruntime>=1.18
+# Tests
+pytest>=8.0
+# Only for the ONNX export test (skipped when missing)
+onnx>=1.16

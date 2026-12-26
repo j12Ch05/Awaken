@@ -195,14 +195,14 @@ Do the steps in order inside each phase. **Done when** = acceptance check.
 
 ### D. Real-time app (skeleton week 3–4, full week 6–7)
 
-21. **[P]** `src/app.py`: capture thread + inference thread, overlay, two beep sounds on a separate thread, config file, `q` to quit. Start from `featuresLive.py` (calibration, EMA, log).
+21. ~~**[P]** `src/app.py`: capture thread + inference thread, overlay, two beep sounds on a separate thread, config file, `q` to quit. Start from `featuresLive.py` (calibration, EMA, log).~~
     *Done when:* overlay and both beeps work with fake inputs; FPS recorded.
-22. **[P]** Calibration screen (20–30 s), baselines stored; try `RunningMode.VIDEO` (F-2).
-    *Done when:* baselines are logged and survive until the app closes.
-23. **[P]** Plug in the YOLO weights (`.pt` first, `.onnx` later) with **exactly the training preprocessing** (colour/gray; **stretch vs letterbox**: if the Roboflow version used "stretch to square", the live frame must be resized the same way or accuracy drops).
-    *Done when:* live detection runs. **M1 reached.**
-24. **[P]** Performance pass: smaller `imgsz`, MediaPipe on the face crop, every 2nd frame, ONNX Runtime; per-stage timing.
-    *Done when:* a table of ms per stage and end-to-end FPS exists.
+22. ~~**[P]** Calibration screen (20–30 s), baselines stored; try `RunningMode.VIDEO` (F-2).
+    *Done when:* baselines are logged and survive until the app closes.~~
+23. ~~**[P]** Plug in the YOLO weights (`.pt` first, `.onnx` later) with **exactly the training preprocessing** (colour/gray; **stretch vs letterbox**: if the Roboflow version used "stretch to square", the live frame must be resized the same way or accuracy drops).
+    *Done when:* live detection runs. **M1 reached.**~~
+24. ~~**[P]** Performance pass: smaller `imgsz`, MediaPipe on the face crop, every 2nd frame, ONNX Runtime; per-stage timing.
+    *Done when:* a table of ms per stage and end-to-end FPS exists.~~
 
 ### E. Fusion and rules (week 4–6)
 

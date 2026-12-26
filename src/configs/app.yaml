@@ -1,0 +1,43 @@
+# configs/app.yaml - settings for app.py (Awaken!, Part D)
+# Relative paths are relative to the src/ folder. Command-line options override these values
+# (run `python app.py --help`, or run_app.bat --help).
+
+person: live                  # written into the logs: P, J, ...
+
+camera: 0                     # webcam index (0 = first camera)
+video: null                   # path to a clip to play instead of the camera (testing)
+width: 640
+height: 480
+
+calibration:
+  seconds: 20                 # eyes open, mouth closed, head straight; 20 s by default
+  min_face_samples: 15        # fewer face frames than this = calibration is repeated
+
+features:
+  model: features/face_landmarker.task
+  mode: image                 # image | video  (video = MediaPipe tracking, needs timestamps)
+  box_margin: 0.15
+
+# The YOLO model is NOT set here. It is used only when you pass --weights <file>
+# (e.g. --weights models/training_2/e4/best.onnx). Without it the app runs MediaPipe features only.
+detector:
+  imgsz: 640                  # must match the training size (training used 640)
+  conf: 0.25
+
+head:
+  down_deg: 20                # head-down threshold (degrees): used by the MediaPipe state and the overlay
+
+# MediaPipe-only state (no --weights): thresholds relative to the calibration. Not used when YOLO runs.
+mediapipe_state:
+  eye_closed_ratio: 0.6       # eyes closed when EAR < this x calibrated open-eye EAR
+  mouth_open_delta: 0.25      # yawning when MAR > calibrated closed-mouth MAR + this
+
+alarm:
+  enabled: true
+  sounds:                     # put your .wav files in src/sounds/ (see sounds/README.md)
+    level1: sounds/level1.wav # first warning (drowsy)
+    level2: sounds/level2.wav # second level (asleep)
+
+logs:
+  dir: logs                   # baselines.csv, per-run frame logs, timing summaries
+  frames: true                # per-frame CSV for each run
