@@ -1,1 +1,0 @@
-python src/detect/live_events.py --model src/features/face_landmarker.task --features-dir src/features 

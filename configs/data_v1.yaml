@@ -1,8 +1,0 @@
-path: /content/drive/MyDrive/awaken_project/awaken_dataset
-train: train/images
-val: valid/images
-test: test/images
-nc: 2
-names:
-  0: awake
-  1: drowsy
