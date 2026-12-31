@@ -56,11 +56,12 @@ class RuleEngine:
     """config: None (thresholds.yaml + defaults), a Thresholds object, or a dict of overrides in the same
     shape as thresholds.yaml, e.g. {'eye': {'level1_closure_s': 0.8}}."""
 
-    def __init__(self, config: Union[None, dict, Thresholds] = None, event_log: Optional[EventLog] = None):
+    def __init__(self, config: Union[None, dict, Thresholds] = None, event_log: Optional[EventLog] = None, use_mediapipe: bool = True):
         if isinstance(config, Thresholds):
             self.th = config
         else:
             self.th = load_thresholds(overrides=config or None)
+        self.use_mediapipe = use_mediapipe   # False = YOLO-only mode
         self.event_log = event_log
         self.status = EngineStatus()
         self._build()
@@ -93,14 +94,15 @@ class RuleEngine:
         if not sample.face:
             return self._no_face(sample)
         self._no_face_since = None
-
-        if sample.ear_ratio is None:
+        
+        if self.use_mediapipe and sample.ear_ratio is None:
             # face seen but not calibrated yet: nothing to measure against, no alarm
             self._break_runs()
             self.status = EngineStatus(calibrating=True)
             return []
-
-        raw, cues, measured, limits = self._evaluate(sample)
+        
+        evaluate = self._evaluate if self.use_mediapipe else self._evaluate_yolo_only
+        raw, cues, measured, limits = evaluate(sample)
         level = self._hysteresis(t, raw, cues, measured, limits)
 
         alerts: list[str] = []
@@ -168,9 +170,7 @@ class RuleEngine:
             limits["level1_nods"] = th.head.level1_nods
 
         # YOLO second opinion: Level 1 only
-        vote = (s.yolo_label == th.yolo.drowsy_label and s.yolo_conf is not None
-                and s.yolo_conf >= th.yolo.min_conf)
-        yolo_s = self._yolo_run.update(t, vote)
+        yolo_s = self._yolo_run.update(t, self._yolo_vote(s))
         if yolo_s >= th.yolo.hold_s:
             by_level[1].append("yolo")
             limits["yolo_min_conf"] = th.yolo.min_conf
@@ -183,6 +183,18 @@ class RuleEngine:
         # when a level-2 cue is active, the level-1 cues are listed too, for the log
         cues = {2: by_level[2] + by_level[1], 1: by_level[1]}
         return raw, cues, measured, limits
+
+    def _yolo_vote(self, s: Sample) -> bool:
+        return (s.yolo_label == self.th.yolo.drowsy_label and s.yolo_conf is not None
+                and s.yolo_conf >= self.th.yolo.min_conf)
+
+    def _evaluate_yolo_only(self, s: Sample):
+        """Same YOLO cue as in fusion (Level 1 only), without any MediaPipe cue."""
+        yolo_s = self._yolo_run.update(s.t, self._yolo_vote(s))
+        raw = 1 if yolo_s >= self.th.yolo.hold_s else 0
+        measured = {"yolo_s": yolo_s, "yolo_conf": s.yolo_conf}
+        limits = {"yolo_min_conf": self.th.yolo.min_conf, "yolo_hold_s": self.th.yolo.hold_s} if raw else {}
+        return raw, {1: ["yolo"] if raw else [], 2: []}, measured, limits
 
     # ------------------------------------------------------------------ hysteresis and events (step 27)
     def _hysteresis(self, t: float, raw: int, cues: dict, measured: dict, limits: dict) -> int:

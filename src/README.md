@@ -19,14 +19,16 @@ Without `--weights` the app runs MediaPipe features only (EAR, MAR, head pitch) 
 |---|---|
 | `--calib 30` | calibration seconds at start (default 20) |
 | `--person J` | name written into the logs |
-| `--weights <file>` | YOLO model to use (.onnx or .pt). Omit it for MediaPipe features only |
+| `--weights <file>` | YOLO model to use (.onnx or .pt). set --fusion 0 to use without Mediapipe |
+| `--fusion`         | if we use  fusion of yolo and Mediapipe, default= 0, valid values 0, 1          |
 | `--features-mode video` | MediaPipe tracking mode (default `image`) |
 | `--cam 1` | another camera |
 | `--video clip.mp4 --fast --headless` | run on a recorded clip (testing) |
 | `--no-alarm`, `--no-frame-log`, `--headless` | switches |
 | `--help` | full list |
 
-Examples: `run_app.bat --calib 30 --person J` (features only), `./run_app.sh --weights models/training_2/e4/best.onnx --person P` (with YOLO).
+
+Examples: `run_app.bat --calib 30 --person J` (features only), `./run_app.sh --weights models/training_2/e4/best.onnx --person P` (with YOLO).`./run_app.sh --weights models/training_2/e4/best.onnx --fusion 1 --person P` (for YOLO+ features).
 
 ## Keys (window)
 
@@ -38,7 +40,7 @@ Examples: `run_app.bat --calib 30 --person J` (features only), `./run_app.sh --w
 - **Inference thread** runs MediaPipe (`features/features.py`) and, when `--weights` is given, YOLO (`detect/yolo_detector.py`).
 - **Main thread** shows the overlay, runs calibration (`calibration.py`), writes the logs (`csv_logs.py`) and sends alarm requests.
 - **Alarm thread** (`alarm/beeps.py`) plays the wav files without blocking the picture.
-- **Rule engine** (`rules/engine.py`) is a placeholder that raises no alarm. Part E fills it in.
+- **Rule engine** (`rules/engine.py`) holds the functions that determine what alarm to raise.
 
 Preprocessing matches training: colour BGR frames, YOLO letterbox at 640 (the Ultralytics default). No grayscale.
 
@@ -65,6 +67,7 @@ config.py           loads configs/app.yaml and configs/classes.yaml, applies com
 calibration.py      baseline and head-down calculation
 csv_logs.py         CSV writer for baselines, frames and timing
 pipeline.py         capture / inference threads and the frame hand-over
+modes.py            mode selection and model checks
 features/           MediaPipe feature extractor + face_landmarker.task
 detect/             YOLO detector wrapper (.pt / .onnx)
 alarm/              beep player thread

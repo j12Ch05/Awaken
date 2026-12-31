@@ -46,7 +46,8 @@ def build_parser() -> argparse.ArgumentParser:
     ap.add_argument("--person", help="name written into the logs, e.g. P or J")
     ap.add_argument("--cam", type=int, help="camera index")
     ap.add_argument("--video", help="play a video file instead of the camera (testing)")
-    ap.add_argument("--weights", help="YOLO model file (.onnx or .pt). Without this option the app runs MediaPipe features only")
+    ap.add_argument("--weights", "--weight", dest="weights", help="YOLO model file (.onnx or .pt). Without it the app runs MediaPipe only")
+    ap.add_argument("--fusion", type=int, choices=[0, 1], default=0, help="1 = combine MediaPipe and YOLO (needs --weights); default 0")
     ap.add_argument("--features-mode", choices=["image", "video"], help="MediaPipe running mode")
     ap.add_argument("--imgsz", type=int, help="YOLO input size (training size is 640)")
     ap.add_argument("--conf", type=float, help="YOLO confidence threshold")
@@ -60,7 +61,10 @@ def build_parser() -> argparse.ArgumentParser:
 
 def load_config(argv: Optional[list[str]] = None) -> tuple[dict, argparse.Namespace]:
     """Read the YAML config and merge the command-line options over it."""
-    args = build_parser().parse_args(argv)
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    if args.fusion == 1 and args.weights is None:
+        parser.error("--fusion 1 needs a model file: add --weights <file.pt|file.onnx>")
     cfg = load_yaml(Path(args.config))
 
     if args.calib is not None:

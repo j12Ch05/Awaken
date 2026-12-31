@@ -32,7 +32,9 @@ from config import SRC_DIR, load_config, load_project_classes, resolve
 from csv_logs import BASELINE_COLUMNS, FRAME_COLUMNS, TIMING_COLUMNS, CsvLog
 from features.features import FeatureExtractor, FaceFeatures
 from pipeline import EOS, CaptureThread, InferenceThread, Result, Slot
-from rules.engine import RuleEngine, Sample
+from modes import FUSION, MEDIAPIPE, YOLO, WeightsError, load_detector, select_mode
+from rules.engine import EngineStatus, RuleEngine, Sample
+from rules.event_log import EventLog
 
 WINDOW = "Awaken! live (q quit, c calibrate, s snapshot, 1/2 test beep)"
 COL_AWAKE = (80, 200, 80)
@@ -91,6 +93,18 @@ def draw_overlay(res: Result, state_text: str, state_color: tuple, baseline: Opt
         cv2.putText(img, text, (9, y), cv2.FONT_HERSHEY_SIMPLEX, 0.6, color, 2, cv2.LINE_AA)
     return img
 
+def banner(status: EngineStatus, mode: str, seen: bool) -> tuple[str, tuple]:
+    """Top bar from the rule engine. seen = face (or YOLO detection) in this frame."""
+    name = {MEDIAPIPE: "MediaPipe", YOLO: "YOLO", FUSION: "Fusion"}[mode]
+    missing = "nothing detected" if mode == YOLO else "no face"
+    if status.face_missing:
+        return f"{name}: FACE NOT FOUND", COL_NO_FACE
+    if status.level:
+        word = "ASLEEP" if status.level == 2 else "DROWSY"
+        return f"{name}: {word} ({status.reason})", COL_DROWSY
+    if not seen:
+        return f"{name}: {missing}", COL_NO_FACE
+    return f"{name}: AWAKE", COL_AWAKE
 
 def _stage_row(name: str, values: list[float]) -> dict:
     if not values:
@@ -108,27 +122,30 @@ def run(cfg: dict, args, extractor=None, detector=None, alarm_play=None) -> int:
     stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
 
     project_classes = load_project_classes()
-    if extractor is None:
+    weights = cfg["detector"]["weights"]
+    try:
+        mode = select_mode(detector is not None or weights is not None, args.fusion)
+        if mode != MEDIAPIPE and detector is None:
+            detector = load_detector(weights, project_classes, cfg["detector"]["imgsz"], cfg["detector"]["conf"])
+    except (ValueError, WeightsError) as exc:
+        print(f"[app] error: {exc}")
+        return 2
+    uses_mp = mode != YOLO
+    if not uses_mp:
+        extractor = None            # InferenceThread skips MediaPipe when this is None
+    elif extractor is None:
         extractor = FeatureExtractor(resolve(cfg["features"]["model"]), cfg["features"]["box_margin"],
                                      cfg["features"]["mode"])
-    if detector is None and cfg["detector"]["weights"]:
-        from detect.yolo_detector import YoloDetector
-        if not resolve(cfg["detector"]["weights"]).is_file():
-            print(f"[app] YOLO weights not found: {resolve(cfg['detector']['weights'])}")
-            print("[app] copy the file there and pass its path with --weights, or leave --weights out for features only")
-            return 2
-        detector = YoloDetector(resolve(cfg["detector"]["weights"]), project_classes,
-                                cfg["detector"]["imgsz"], cfg["detector"]["conf"])
-    if detector is None:
-        print("[app] no --weights given: MediaPipe features only (add --weights <file> to use a YOLO model)")
-    else:
-        print(f"[app] YOLO weights: {cfg['detector']['weights']} (imgsz {cfg['detector']['imgsz']})")
+    print(f"[app] mode: {mode}" + (f"   weights: {weights}" if mode != MEDIAPIPE else ""))
 
     alarm_cfg = cfg["alarm"]
     alarm = AlarmPlayer({lvl: resolve(p) for lvl, p in alarm_cfg["sounds"].items()},
                         enabled=alarm_cfg["enabled"],
                         **({"play": alarm_play} if alarm_play else {}))
-    engine = RuleEngine()
+
+    event_log = EventLog(log_dir / f"events_{person}_{stamp}.csv")
+    engine = RuleEngine(event_log=event_log, use_mediapipe=uses_mp)
+
     mp_th = MpThresholds(eye_closed_ratio=cfg["mediapipe_state"]["eye_closed_ratio"],
                          mouth_open_delta=cfg["mediapipe_state"]["mouth_open_delta"],
                          head_down_deg=cfg["head"]["down_deg"])
@@ -153,14 +170,15 @@ def run(cfg: dict, args, extractor=None, detector=None, alarm_play=None) -> int:
     calibrator = Calibrator(cfg["calibration"]["seconds"], cfg["calibration"]["min_face_samples"])
     calib_source = "startup"
     baseline: Optional[Baseline] = None
-    calibrator.start(0.0)
-    print(f"[app] calibrating for {cfg['calibration']['seconds']:.0f} s: eyes open, mouth closed, look straight ahead")
+    timings = {"features": [], "yolo": [], "overlay": []}
+    if uses_mp:
+        calibrator.start(0.0)
+        print(f"[app] calibrating for {cfg['calibration']['seconds']:.0f} s: eyes open, mouth closed, look straight ahead")
 
     alarm.start()
     capture.start()
     infer.start()
 
-    timings = {"features": [], "yolo": [], "overlay": []}
     seen = 0
     n_results = 0
     wall0 = time.monotonic()
@@ -194,6 +212,7 @@ def run(cfg: dict, args, extractor=None, detector=None, alarm_play=None) -> int:
                 done = calibrator.update(res.t, calibration_sample(face))
                 if done is not None:
                     baseline = done
+                    engine.reset()
                     baseline_log.write({"timestamp": datetime.now().isoformat(timespec="seconds"),
                                         "person": person, "source": calib_source, "seconds": done.seconds,
                                         "n_samples": done.n_samples, "ear_open": done.ear_open,
@@ -209,9 +228,11 @@ def run(cfg: dict, args, extractor=None, detector=None, alarm_play=None) -> int:
             det = res.det
             # MediaPipe-only state: used only when no YOLO model is loaded (YOLO path is unchanged)
             mp_state = None
-            if detector is None:
+            if mode == MEDIAPIPE:
                 mp_state = classify_mediapipe(face, baseline, mp_th)
-            sample = Sample(t=res.t, face=face is not None, ear_ratio=ratio,
+            seen_now = face is not None if uses_mp else det is not None
+            sample = Sample(t=res.t, face=seen_now, ear_ratio=ratio,
+                            mar_closed=baseline.mar_closed if baseline else None,
                             mar=face.mar if face is not None else None, head_down_deg=head_deg,
                             yolo_label=det.label if det else None, yolo_conf=det.conf if det else None)
             alerts = engine.update(sample)
@@ -229,23 +250,16 @@ def run(cfg: dict, args, extractor=None, detector=None, alarm_play=None) -> int:
                     "mp_state": mp_state.label if mp_state else "",
                     "mp_reason": mp_state.reason if mp_state else "",
                     "alarm": ";".join(alerts),
+                    "mode": mode,
+                    "level": engine.status.level,
+                    "level_reason": engine.status.reason,
                 })
 
             if calibrator.active:
                 state_text, state_color = f"CALIBRATING {calibrator.remaining(res.t):.0f} s - eyes open, mouth closed", COL_CALIB
-            elif face is None:
-                state_text, state_color = "NO FACE", COL_NO_FACE
-            elif det is not None:
-                state_text = f"YOLO: {det.label.upper()}  {det.conf:.2f}"
-                state_color = COL_DROWSY if det.label == "drowsy" else COL_AWAKE
-            elif detector is not None:
-                state_text, state_color = "YOLO: nothing detected", COL_NEUTRAL
             else:
-                label = mp_state.label
-                text = label.upper() + (f" ({mp_state.reason})" if mp_state.reason else "")
-                state_text = f"MediaPipe: {text}"
-                state_color = COL_DROWSY if label == "drowsy" else (COL_AWAKE if label == "awake" else COL_NEUTRAL)
-            head_flag = head_deg is not None and head_deg >= cfg["head"]["down_deg"]
+                state_text, state_color = banner(engine.status, mode, seen_now)
+            head_flag = head_deg is not None and head_deg >= engine.th.head.down_deg
 
             if not headless:
                 o0 = time.perf_counter()
@@ -255,8 +269,10 @@ def run(cfg: dict, args, extractor=None, detector=None, alarm_play=None) -> int:
                 key = cv2.waitKey(1) & 0xFF
                 if key in (ord("q"), 27):
                     break
-                if key == ord("c"):
+                if key == ord("c") and uses_mp:
                     calibrator.start(res.t)
+                    baseline = None          # no alarms from the old baseline while recalibrating
+                    engine.reset()
                     calib_source = "key_c"
                     print("[app] recalibrating: eyes open, mouth closed, look straight ahead")
                 elif key == ord("s"):
@@ -278,7 +294,9 @@ def run(cfg: dict, args, extractor=None, detector=None, alarm_play=None) -> int:
         capture.join(timeout=5)
         infer.join(timeout=5)
         alarm.close()
-        extractor.close()
+        if extractor is not None:
+            extractor.close()
+        event_log.close()
         baseline_log.close()
         if frame_log is not None:
             frame_log.close()

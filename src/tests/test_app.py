@@ -24,6 +24,7 @@ def _cfg(tmp_path, clip, **overrides):
 def test_run_headless_on_a_clip_writes_all_logs(tmp_path):
     clip = write_clip(tmp_path / "clip.mp4", n_frames=40, fps=10)   # 4 s of video
     cfg, args = _cfg(tmp_path, clip)
+    args.fusion = 1
     ext = FakeExtractor(lambda i: make_face(ear=0.30, mar=0.1, pitch=-1.0))
     det = FakeDetector("awake", 0.8)
     code = app.run(cfg, args, extractor=ext, detector=det)

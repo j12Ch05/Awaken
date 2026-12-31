@@ -8,7 +8,8 @@ BASELINE_COLUMNS = ["timestamp", "person", "source", "seconds", "n_samples",
                     "ear_open", "mar_closed", "mouth_w", "yaw", "pitch"]
 FRAME_COLUMNS = ["t", "frame_idx", "face", "ear", "ear_ratio", "mar", "yaw", "pitch",
                  "head_down_deg", "yolo_label", "yolo_conf", "mp_state", "mp_reason",
-                 "features_ms", "yolo_ms", "alarm"]
+                 "features_ms", "yolo_ms", "alarm",
+                 "mode", "level", "level_reason"]
 TIMING_COLUMNS = ["stage", "n", "mean_ms", "p95_ms", "max_ms"]
 
 

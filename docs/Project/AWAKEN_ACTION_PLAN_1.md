@@ -214,7 +214,7 @@ Do the steps in order inside each phase. **Done when** = acceptance check.
     *Done when:* tests cover flicker and no-face cases.~~
 28. ~~**[J]** Event log (CSV): timestamp, level, triggering cue, measured values, thresholds. No frames saved. Thresholds in `configs/thresholds.yaml`.
     *Done when:* a live run produces a log with no image data.~~
-29. **[P]** Wire the rule engine into the app. **M2 (20 Dec):** thresholds calibrated (step 32).
+29. ~~**[P]** Wire the rule engine into the app. **M2 (20 Dec):** thresholds calibrated (step 32).~~
 
 ### F. Evaluation (week 6–7)
 
